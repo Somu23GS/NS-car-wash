@@ -1,3 +1,210 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LT Room Live</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f5f8;color:#1a2940}.bar{background:white;padding:20px;border-bottom:1px solid #e0e6ee}.bar h1{margin:0;font-size:22px}.bar p{margin:4px 0 0;color:#66758a;font-size:13px}main{max-width:600px;margin:auto;padding:16px}.box{background:white;border:1px solid #e2e7ef;border-radius:18px;margin-bottom:14px;padding:18px}.alert{background:#fff8df;border-color:#f4dd91;font-size:14px;line-height:1.5}.display{border-radius:14px;background:#101d2f;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center;color:#b4c7da}.display img{display:none;max-width:100%;height:auto}.display p{padding:18px}label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}input{width:100%;border:1px solid #cdd7e2;border-radius:10px;padding:12px;font-size:16px}.hint{font-size:13px;line-height:1.5;color:#586c83}.buttons{display:flex;gap:10px;margin-top:15px}button{background:#f9c523;border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:700}button+button{background:#e7edf5}.status{font-size:14px;color:#465a71;line-height:1.5;overflow-wrap:anywhere}.badge{font-size:12px;font-weight:700;color:#775a00;background:#fff3c4;border-radius:20px;padding:5px 9px}</style></head><body><header class="bar"><h1>LT Room</h1><p>Thermal display · Experimental test</p></header><main><section class="box alert"><strong>Experimental viewer — camera protocol unknown.</strong> Wi-Fi connection alone does not provide a video stream. No live feed or automatic camera connection is guaranteed.</section><section class="box"><span class="badge">TEST MODE</span><h2>Camera display</h2><div class="display"><p id="empty">No image available</p><img id="screen" alt="Camera image"></div><p id="status" class="status" role="status">Not connected.</p><label for="url">Verified image or MJPEG stream URL</label><input id="url" type="url" placeholder="Enter a verified stream URL" autocomplete="off"><p class="hint">The camera gateway 172.31.32.33 is not a verified stream URL. This viewer cannot discover or decode the Ti480 PRO protocol. HTTPS pages may block HTTP local streams.</p><div class="buttons"><button id="connect">Connect</button><button id="stop">Disconnect</button></div></section><section class="box"><strong>How to test</strong><p class="hint">Connect the phone to FLUKE-Camera Wi-Fi. If you obtain a verified browser-compatible image or MJPEG URL, enter it above. A loaded image alone does not prove that it is updating live. No readings, photos or Google Sheets data are saved.</p></section></main><script>(()=>{const $=id=>document.getElementById(id),img=$('screen'),message=$('status'),empty=$('empty');let timer;function reset(){clearTimeout(timer);img.onload=null;img.onerror=null;img.removeAttribute('src');img.style.display='none';empty.style.display='block'}$('connect').onclick=()=>{reset();let url;try{url=new URL($('url').value.trim());if(!['http:','https:'].includes(url.protocol))throw Error()}catch{message.textContent='Enter a valid, verified http or https image or MJPEG URL. The camera stream URL is not yet known.';return}message.textContent='Trying the supplied URL…';img.onload=()=>{clearTimeout(timer);img.style.display='block';empty.style.display='none';message.textContent='Image loaded. Check whether it updates; live streaming is not verified.'};img.onerror=()=>{reset();message.textContent='Unable to load image. The URL, protocol, network or browser restrictions may be the cause.'};timer=setTimeout(()=>{reset();message.textContent='Connection timed out. No usable image received.'},12000);img.src=url.href};$('stop').onclick=()=>{reset();message.textContent='Disconnected from viewer. Phone Wi-Fi is unchanged.'}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6739e13594affa2',t:'MTc5NjgxNTE5NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6739e13594affa2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>LT Room — Thermal Camera Viewer</title>
+  <style>
+    :root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#dbe3ed;--paper:#fff;--bg:#f2f5f9;--accent:#f4c542;--navy:#111827}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+    header{background:var(--navy);color:#fff;padding:18px 16px}
+    .head,main{width:min(760px,100%);margin:auto}
+    header h1{font-size:21px;line-height:1.2;margin:0}
+    header p{font-size:13px;color:#cbd5e1;margin:5px 0 0}
+    main{padding:16px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px;margin:0 0 14px;box-shadow:0 3px 12px #1720330a}
+    .warning{border-left:5px solid #e2a800;background:#fff9e7;line-height:1.55}
+    .warning strong{display:block;margin-bottom:4px}
+    h2{font-size:18px;margin:0 0 13px}
+    label{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}
+    input,select{width:100%;min-height:46px;border:1px solid #bfcbda;border-radius:10px;background:#fff;color:var(--ink);padding:10px 12px;font:inherit}
+    input:focus,select:focus,button:focus-visible{outline:3px solid #2563eb55;outline-offset:2px}
+    .hint{font-size:13px;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere}
+    .stage{position:relative;min-height:260px;margin:14px 0 12px;border-radius:12px;background:#080e18;display:grid;place-items:center;overflow:hidden;color:#cbd5e1;text-align:center}
+    .stage p{max-width:34rem;padding:20px;margin:0;font-size:14px}
+    #feed{display:none;width:100%;max-height:68vh;object-fit:contain}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    button{min-height:46px;border:0;border-radius:10px;padding:10px 18px;font:700 15px system-ui;cursor:pointer;background:var(--accent);color:#1d2738}
+    button.secondary{background:#e8edf4}
+    #status{margin:10px 0 0;min-height:24px;font-size:14px;color:#334155;overflow-wrap:anywhere}
+    .tag{display:inline-block;border-radius:999px;background:#eef2f7;color:#475569;font-size:12px;font-weight:700;padding:4px 9px;margin-bottom:10px}
+    footer{font-size:12px;color:var(--muted);text-align:center;padding:4px 16px 22px}
+    @media(max-width:480px){main{padding:12px}.card{padding:14px}.row{grid-template-columns:1fr}.stage{min-height:230px}}
+  </style>
+</head>
+<body>
+  <header><div class="head"><h1>LT Room</h1><p>Thermal Camera Viewer · Browser-compatible streams</p></div></header>
+  <main>
+    <section class="card warning">
+      <strong>Important: this is a real viewer, not a Ti480 PRO decoder.</strong>
+      It can display a browser-accessible JPEG snapshot or MJPEG stream only when you have its exact URL. The Ti480 PRO Wi-Fi connection by itself does not reveal that URL or make a proprietary stream playable. GitHub Pages uses HTTPS, which may also block a camera's local HTTP stream.
+    </section>
+
+    <section class="card">
+      <span class="tag">LIVE VIEW TEST</span>
+      <h2>Camera image</h2>
+      <div class="stage" id="stage" aria-live="polite">
+        <p id="placeholder">Enter a verified camera image or MJPEG URL below, then tap Start.</p>
+        <img id="feed" alt="Thermal camera feed">
+      </div>
+      <p id="status" role="status">Not connected.</p>
+
+      <label for="streamUrl">Exact image / stream URL</label>
+      <input id="streamUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false"
+             placeholder="http://camera-address/path/to/stream.mjpg">
+      <p class="hint">Do not enter only the Wi-Fi router address unless Fluke has confirmed it is the image-stream URL. The address 172.31.32.33 has not been verified as a stream endpoint.</p>
+
+      <div class="row">
+        <div>
+          <label for="mode">Stream type</label>
+          <select id="mode">
+            <option value="mjpeg">MJPEG live stream</option>
+            <option value="snapshot">JPEG snapshot (auto-refresh)</option>
+          </select>
+        </div>
+        <div>
+          <label for="interval">Snapshot refresh (seconds)</label>
+          <input id="interval" type="number" min="1" max="30" step="1" value="2">
+        </div>
+      </div>
+      <p class="hint">RTSP, Fluke's proprietary live protocol, and saved .is2 files cannot be displayed by this plain HTML page.</p>
+      <div class="actions">
+        <button id="startBtn" type="button">Start</button>
+        <button id="stopBtn" class="secondary" type="button">Stop</button>
+        <button id="fullBtn" class="secondary" type="button">Full screen</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>What this page can and cannot do</h2>
+      <p class="hint">This single-file page uses the browser's built-in image display. It does not scan the camera, guess undocumented addresses, read temperature values, save photos, or send data to Google Sheets. If the camera exposes a compatible URL, enter that exact URL. If there is no documented browser-compatible URL, changing the HTML alone cannot create one.</p>
+    </section>
+  </main>
+  <footer>Standalone index.html · No external libraries · No readings or images are stored</footer>
+
+  <script>
+    (() => {
+      const urlField = document.getElementById('streamUrl');
+      const modeField = document.getElementById('mode');
+      const intervalField = document.getElementById('interval');
+      const image = document.getElementById('feed');
+      const placeholder = document.getElementById('placeholder');
+      const status = document.getElementById('status');
+      const stage = document.getElementById('stage');
+      let refreshTimer = null;
+      let connectTimer = null;
+      let firstFrameReceived = false;
+      let activeUrl = '';
+
+      function clearTimers() {
+        clearTimeout(refreshTimer);
+        clearTimeout(connectTimer);
+        refreshTimer = null;
+        connectTimer = null;
+      }
+
+      function stop() {
+        clearTimers();
+        firstFrameReceived = false;
+        activeUrl = '';
+        image.onload = null;
+        image.onerror = null;
+        image.removeAttribute('src');
+        image.style.display = 'none';
+        placeholder.style.display = 'block';
+      }
+
+      function nextSnapshot() {
+        const seconds = Math.max(1, Math.min(30, Number(intervalField.value) || 2));
+        intervalField.value = String(seconds);
+        refreshTimer = setTimeout(() => {
+          if (!activeUrl || modeField.value !== 'snapshot') return;
+          const separator = activeUrl.includes('?') ? '&' : '?';
+          image.src = activeUrl + separator + '_ltroom_refresh=' + Date.now();
+        }, seconds * 1000);
+      }
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        stop();
+        let parsed;
+        try {
+          parsed = new URL(urlField.value.trim());
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error();
+        } catch (_) {
+          status.textContent = 'Enter the exact, verified http:// or https:// image/stream URL first.';
+          return;
+        }
+
+        activeUrl = parsed.href;
+        firstFrameReceived = false;
+        placeholder.textContent = 'Waiting for the camera image…';
+        placeholder.style.display = 'block';
+        image.style.display = 'none';
+        status.textContent = 'Trying the supplied URL. The browser or camera may refuse the connection.';
+
+        image.onload = () => {
+          firstFrameReceived = true;
+          clearTimeout(connectTimer);
+          image.style.display = 'block';
+          placeholder.style.display = 'none';
+          if (modeField.value === 'snapshot') {
+            status.textContent = 'Snapshot received. Auto-refresh is on; confirm that the picture changes.';
+            nextSnapshot();
+          } else {
+            status.textContent = 'Image received. For MJPEG, check that it continues updating live.';
+          }
+        };
+
+        image.onerror = () => {
+          clearTimers();
+          image.style.display = 'none';
+          placeholder.style.display = 'block';
+          placeholder.textContent = 'No image received. Check the exact URL, camera network, stream format, and browser security restrictions.';
+          status.textContent = 'Unable to load the supplied URL. This does not identify the Ti480 PRO stream endpoint.';
+        };
+
+        connectTimer = setTimeout(() => {
+          if (!firstFrameReceived) {
+            stop();
+            placeholder.textContent = 'Timed out waiting for an image.';
+            status.textContent = 'No usable image arrived within 15 seconds. The URL may be wrong, unsupported, unreachable, or blocked by HTTPS/browser security.';
+          }
+        }, 15000);
+
+        if (modeField.value === 'snapshot') {
+          const separator = activeUrl.includes('?') ? '&' : '?';
+          image.src = activeUrl + separator + '_ltroom_refresh=' + Date.now();
+        } else {
+          image.src = activeUrl;
+        }
+      });
+
+      document.getElementById('stopBtn').addEventListener('click', () => {
+        stop();
+        placeholder.textContent = 'Enter a verified camera image or MJPEG URL below, then tap Start.';
+        status.textContent = 'Stopped. Your phone remains connected to Wi-Fi.';
+      });
+
+      document.getElementById('fullBtn').addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) await stage.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {
+          status.textContent = 'Full screen is not available in this browser.';
+        }
+      });
+
+      modeField.addEventListener('change', () => {
+        if (activeUrl) {
+          stop();
+          status.textContent = 'Stream type changed. Tap Start to reconnect.';
+          placeholder.textContent = 'Tap Start to reconnect using the selected stream type.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
